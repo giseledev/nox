@@ -1,115 +1,94 @@
-NOX - LINGUAGEM MATEMATICA PARA EQUACOES DO SEGUNDO GRAU
+NOX - linguagem matemática para equações do segundo grau
+=========================================================
 
-OBJETIVO
-A NOX e focada em operacoes aritmeticas e na resolucao explicada de equacoes do segundo grau.
+O QUE É
+-------
+A NOX é uma linguagem de domínio específico, feita para ENSINAR equações do
+segundo grau. Em vez de devolver só o resultado, ela devolve o raciocínio:
+fórmula, substituição, cálculo e conclusão, passo a passo.
 
-FUNCOES DISPONIVEIS
+Ela vem com uma tela (frontend) que mostra esse passo a passo em casinhas,
+como um tabuleiro, e desenha o gráfico da parábola.
 
-POTENCIA(base, expoente)
-Calcula uma potencia. Exemplo: POTENCIA(3, 2) -> 9.
+FUNÇÕES DA LINGUAGEM
+--------------------
+  BHASKARA(a, b, c)   Resolve ax² + bx + c = 0 passo a passo (Δ, x₁ e x₂).
+                      Trata os 3 casos: duas raízes, raiz dupla e Δ < 0.
+  FATORIAL(n)         Calcula n! mostrando cada multiplicação.
+  GRAFICO(a, b, c)    Calcula o vértice, as raízes e 61 pontos da parábola.
+                      A NOX só calcula; quem desenha é a tela.
+  POTENCIA(base, exp) Calcula base elevada ao expoente.
+  RAIZ(n)             Raiz quadrada (não aceita número negativo).
 
-RAIZ(numero)
-Calcula a raiz quadrada real. O argumento deve ser nao negativo.
-Exemplo: RAIZ(25) -> 5.
+  DESAFIO(a, b, c)    Sorteia uma pergunta (Δ, x₁ ou x₂) para o modo jogo.
+  CONFERIR(a,b,c,tipo,resposta)  Confere a resposta do aluno: devolve as casas
+                      que ele ganha (0 se errou, com uma dica).
 
-BHASKARA(a, b, c)
-Resolve a equacao ax^2 + bx + c = 0, apresenta as etapas do calculo do delta e das raizes e retorna os dois resultados reais.
-O coeficiente a nao pode ser zero.
-Se delta for negativo, a NOX informa que nao existem raizes reais.
+Exemplos:
+  BHASKARA(1, -3, 2)
+  FATORIAL(5)
+  GRAFICO(1, -3, 2)
 
-Exemplo:
-BHASKARA(1, -3, 2)
+Os erros são avisados antes de calcular, por exemplo:
+  BHASKARA(1, 2)   ->  esperava 3 argumentos, mas recebeu 2
+  BHASKARA(0, 2, 1) ->  não é uma equação do segundo grau (a não pode ser zero)
 
-Resultado matematico:
-x1 = 2; x2 = 1
+COMO A NOX FUNCIONA POR DENTRO
+------------------------------
+  Texto digitado
+    -> Léxico (lexer.py)        separa os símbolos
+    -> Sintático (parser.py)    monta a árvore da expressão (ast_nodes.py)
+    -> Semântico (semantic.py)  confere funções, argumentos e tipos
+    -> TAC (tac.py)             passos intermediários do cálculo
+    -> Interpretador            (interpreter.py) executa chamando funcoes.py
 
-A funcao tambem trata:
-- delta igual a zero: apresenta a raiz dupla;
-- delta menor que zero: informa que nao ha raizes reais;
-- a igual a zero: gera erro controlado, pois a expressao deixa de ser de segundo grau.
+No terminal, a NOX mostra todas essas etapas. Na tela, o aluno vê só as etapas
+da matemática (a Etapa 5 - Resolução).
 
-OPERADORES
-+ soma
-- subtracao e sinal negativo
-* multiplicacao
-/ divisao
-** potencia
-( ) agrupamento
-= atribuicao
+COMO USAR
+---------
+Pelo terminal, dentro da pasta .vscode:
+  python main.py                  abre o modo interativo (digite 'sair' para fechar)
+  python main.py arquivo.nox      executa um arquivo .nox, uma linha por comando
+  python tests.py                 roda os testes automáticos
 
-A divisao por zero e identificada pela linguagem antes da operacao. A NOX mostra um erro proprio, em vez da excecao ZeroDivisionError do Python.
+Pela tela (frontend):
+  O arquivo frontend/index.html é a interface. Ela tem duas abas, Bhaskara e
+  Fatorial. O aluno digita os valores, clica em Resolver e usa o botão Avançar
+  para ver cada etapa. Na Bhaskara, a última casa mostra a resposta e o gráfico.
+  A tela chama a NOX por trás; ela só mostra o que a NOX devolve.
 
-ETAPAS MOSTRADAS NA EXECUCAO
-Ao executar uma expressao, a NOX apresenta:
-1. Tokens reconhecidos;
-2. Arvore Sintatica Abstrata (AST);
-3. Resultado da analise semantica;
-4. Codigo intermediario TAC;
-5. Execucao e, em BHASKARA, o desenvolvimento matematico passo a passo;
-6. Resultado final.
+COMO GERAR O INSTALADOR
+-----------------------
+Usando o Construtor de Linguagens do professor:
+  Nome: NOX
+  Pasta do projeto: a pasta que contém .vscode e frontend
+  Frontend: frontend
+  Arquivo principal: .vscode\main.py
+  Tipo: python_script
+  Extensão: .nox
+Depois: Validar arquivos, Testar aplicação e Gerar .EXE + instalador.
+O instalador fica em saida\instaladores\Instalador_NOX.exe.
 
-Exemplo de chamada:
-BHASKARA(1, -3, 2)
+ESTRUTURA
+---------
+  .vscode/
+    main.py         entrada da NOX (modo interativo e leitura de .nox)
+    tokens.py       tipos de símbolos
+    lexer.py        analisador léxico
+    parser.py       analisador sintático
+    ast_nodes.py    nós da árvore
+    semantic.py     análise semântica
+    tac.py          código de três endereços
+    interpreter.py  interpretador
+    funcoes.py      funções da NOX (POTENCIA, RAIZ, BHASKARA, FATORIAL, GRAFICO)
+    tests.py        testes automáticos
+  frontend/
+    index.html      interface (abas, tabuleiro de etapas e gráfico)
 
-A funcao explica a substituicao de a, b e c no discriminante, calcula delta, verifica a existencia de raizes reais, substitui os valores na formula resolutiva e apresenta x1 e x2.
-
-ARQUIVOS
- tokens.py       Tipos de tokens.
- ast_nodes.py    Nos da AST.
- lexer.py        Analise lexica.
- parser.py       Analise sintatica e precedencia.
- semantic.py     Validacao de variaveis, tipos e chamadas.
- funcoes.py      POTENCIA, RAIZ e BHASKARA.
- interpreter.py  Execucao da AST.
- tac.py          Geracao de codigo intermediario.
- main.py         Interface interativa e exibicao das etapas.
- tests.py        Testes da linguagem.
-
-COMO EXECUTAR
-No terminal, dentro da pasta do projeto:
-  python main.py
-
-Para sair do modo interativo, digite sair ou exit.
-
-NOTA SOBRE TOKENS
-Os tokens aritmeticos ja existentes (+, -, *, /, **, parenteses e atribuicao) sao suficientes para o foco matematico. Os tokens de comparacao permanecem por compatibilidade com o parser; nao impedem o uso especializado da linguagem.
-
-
-APRESENTACAO DA RESOLUCAO
-
-A funcao BHASKARA mostra a conta em portugues, usando o nome "raiz quadrada" por extenso junto do simbolo matematico. A explicacao foi resumida para mostrar somente a formula, a substituicao dos coeficientes, o valor do discriminante e as raizes.
-
-Exemplo de apresentacao:
-
-Resolucao da equacao:
-Equacao: 1x² + (-3)x + (2) = 0
-Discriminante: Δ = b² - 4ac
-Substituindo: Δ = (-3)² - 4 × (1) × (2)
-Calculando: Δ = 9 - 8 = 1
-Formula resolutiva: x = (-b ± √Δ) / (2a)
-Raiz quadrada do discriminante: √Δ = √1 = 1
-Primeira raiz: x₁ = (3 + 1) / 2 = 2
-Segunda raiz: x₂ = (3 - 1) / 2 = 1
-Resultado: x₁ = 2 e x₂ = 1.
-
-
-FATORIAL(numero)
-
-Calcula o fatorial de um numero inteiro nao negativo e mostra o
-desenvolvimento da multiplicacao.
-
-Exemplo:
-
-FATORIAL(5)
-
-Desenvolvimento:
-
-5! = 5 × 4 × 3 × 2 × 1 = 120
-
-Resultado:
-
-120
-
-O fatorial de zero e definido como 1:
-
-FATORIAL(0) -> 1
+PRÓXIMOS PASSOS (ideias)
+------------------------
+  Modo interativo / jogo: o sistema sorteia uma rodada, mostra o caminho até
+  certa etapa e o aluno completa a seguinte. A NOX confere a resposta e o
+  tabuleiro avança. Seria feito com funções novas na NOX (por exemplo, para
+  gerar o desafio e conferir a resposta), e a tela apenas mostraria o resultado.

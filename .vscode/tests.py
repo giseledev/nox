@@ -86,3 +86,11 @@ except ErroExecucao as erro:
     print(f"[OK ERRO] grafico com a zero: {erro}")
 else:
     raise AssertionError("grafico com a zero: era esperado ErroExecucao")
+
+# conferir
+verificar('conferir certo', 'CONFERIR(1, -3, 2, 1, 1)', 1)
+verificar('conferir errado', 'CONFERIR(1, -3, 2, 1, 5)', 0)
+verificar('conferir x1', 'CONFERIR(1, -3, 2, 2, 2)', 2)
+
+# desafio
+verificar('desafio sem raizes reais', 'DESAFIO(1, 2, 5)', 1)
