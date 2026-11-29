@@ -10,6 +10,8 @@ class Semantica:
     "BHASKARA": 3,
     "FATORIAL": 1,
     "GRAFICO": 3,
+    "CONFERIR": 5,
+    "DESAFIO": 3,
 }
 
     def __init__(self):
@@ -45,7 +47,7 @@ class Semantica:
         if isinstance(node, FunctionCall):
             nome = node.name.upper()
             if nome not in self.QUANTIDADE_ARGUMENTOS:
-                raise ErroSemantico(f"Erro semantico: funcao '{node.name}' nao existe. Funcoes disponiveis: POTENCIA, RAIZ, BHASKARA, FATORIAL e GRAFICO."
+                raise ErroSemantico(f"Erro semantico: funcao '{node.name}' nao existe. Funcoes disponiveis: POTENCIA, RAIZ, BHASKARA, FATORIAL, GRAFICO, CONFERIR e DESAFIO."
 )
             esperada = self.QUANTIDADE_ARGUMENTOS[nome]
             recebida = len(node.args)

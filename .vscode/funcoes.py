@@ -1,4 +1,5 @@
 import math
+import random
 
 def potencia(base, expoente):
     if not isinstance(base, (int, float)) or isinstance(base, bool):
@@ -19,13 +20,6 @@ def raiz(numero):
     if numero < 0:
         raise ValueError('RAIZ nao aceita numeros negativos.')
     return math.sqrt(numero)
-
-
-
-
-
-
-
 
 def fatorial(numero):
     if not isinstance(numero, (int, float)) or isinstance(numero, bool):
@@ -56,14 +50,6 @@ def fatorial(numero):
         etapa += 1
     print(f"Conclusao: {numero}! = {expansao} = {resultado}.")
     return resultado
-
-
-
-
-
-
-
-
 
 def _fmt(numero):
     if math.isclose(numero, round(numero), abs_tol=1e-12):
@@ -154,10 +140,67 @@ def grafico(a, b, c):
     print("pontos = " + " | ".join(pontos))
     return yv
 
+# Game:
+def conferir(a, b, c, tipo, resposta):
+    for nome, valor in (('a', a), ('b', b), ('c', c) ,('tipo', tipo), ('resposta', resposta)):
+        if not isinstance(valor, (int, float)) or isinstance(valor, bool):
+            raise ValueError(f"CONFERIR exige valores numericos ('{nome}' nao e numerico).")
+    if a == 0:
+        raise ValueError("Nao e uma equacao do segundo grau: o coeficiente 'a' nao pode ser zero.")
+    if tipo not in (1, 2, 3):
+        raise ValueError("CONFERIR: o tipo deve ser 1 (delta), 2 (x₁) e 3 (x₂).")
+    
+    delta = b ** 2 - 4 * a * c
+    if tipo == 1:
+        esperado = delta
+        casas = 1
+        dica = f"Δ = b² - 4 × a × c, com a = {_fmt(a)}, b = {_fmt(b)} e c = {_fmt(c)}."
+    else:
+        if delta < 0:
+            raise ValueError("CONFERIR: esta equacao nao tem raizes reais (Δ < 0).")
+        sinal = 1 if tipo == 2 else -1
+        esperado = (-b + sinal * math.sqrt(delta)) / (2 * a)
+        casas = 2
+        mais_menos = "+" if tipo == 2 else "-"
+        dica = (f"x = (-b {mais_menos} √Δ / (2a), com b = {_fmt(b)}, Δ = {_fmt(delta)}, e a = {_fmt(a)}.")
+        
+    certo = math.isclose(resposta, esperado, abs_tol=0.01)
+    print("\nConferencia:")
+    if certo:
+        print("resultado = certo")
+        print(f"casas = {casas}")
+        return casas
+    print("resultado = errado")
+    print("casas = 0")
+    print(f"dica = {dica}")
+    return 0
+
+def desafio(a, b, c):
+    for nome, valor in (('a', a), ('b', b), ('c', c)):
+        if not isinstance(valor, (int, float)) or isinstance(valor, bool):
+            raise ValueError(f"O coeficiente '{nome}' deve ser numerico.")
+    if a == 0:
+        raise ValueError("Nao e uma equacao do segundo grau: o coeficiente 'a' nao pode ser zero.")
+    
+    delta = b ** 2 - 4 * a * c
+    tipo = random.choice((1, 2, 3)) if delta >= 0 else 1
+    etapa = {1: 3, 2: 6, 3: 8}[tipo]
+    pergunta = {1: "Quanto vale o Δ?", 2: "Quanto vale x₁?", 3: "Quanto vale x₂?"}[tipo]
+    print("\nDesafio:")
+    print(f"tipo = {tipo}")
+    print(f"etapa = {etapa}")
+    print(f"pergunta = {pergunta}")
+    return tipo
+    
+    
+    
+
 FUNCOES = {
     "POTENCIA": (2, potencia),
     "RAIZ": (1, raiz),
     "BHASKARA": (3, bhaskara),
     "FATORIAL": (1, fatorial),
     "GRAFICO": (3, grafico),
+    "CONFERIR": (5, conferir),
+    "DESAFIO": (3, desafio),
 }
