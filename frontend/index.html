@@ -3,537 +3,688 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NOX - Equação do 2º grau passo a passo</title>
+<title>NOX - Calculadora Didática</title>
 <style>
   :root {
-    --papel: #f6faff; --grade: #d9e6f6; --tinta: #1b2a4a; --tinta-suave: #52627f;
-    --caneta: #2f5fd0; --caneta-fundo: #e8efff;
-    --roxo: #7a3fc4; --roxo-fundo: #f1e9fc;
-    --marca: #ffe66d; --marca-fundo: #fff6c4; --marca-borda: #ecd35a;
-    --margem: #e8575a; --certo: #1f9d63; --certo-fundo: #e5f6ed;
-    --erro: #c4302b; --folha: #ffffff; --borda: #c9d8ee;
-    --manuscrito: "Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", cursive;
-    --texto: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
-    --math: "Cambria Math", Cambria, Georgia, "Times New Roman", serif;
+    --bg: #f8fafc;
+    --card-bg: #ffffff;
+    --ink: #0f172a;
+    --muted: #475569;
+    --line: #e2e8f0;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --accent: #7c3aed;
+    --success: #16a34a;
+    --success-soft: #f0fdf4;
+    --error: #dc2626;
+    --error-soft: #fef2f2;
+    --sidebar-bg: #0f172a;
+    --sidebar-text: #94a3b8;
+    --sidebar-hover: #1e293b;
+    --sidebar-active: #2563eb;
+    --font-sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-math: "Cambria Math", Cambria, Georgia, serif;
+  }
+  [data-theme="dark"] {
+    --bg: #090d16;
+    --card-bg: #111827;
+    --ink: #f8fafc;
+    --muted: #94a3b8;
+    --line: #1f2937;
+    --primary: #3b82f6;
+    --primary-hover: #60a5fa;
+    --primary-soft: #172554;
+    --accent: #8b5cf6;
+    --success: #22c55e;
+    --success-soft: #052e16;
+    --error: #ef4444;
+    --error-soft: #450a0a;
+    --sidebar-bg: #070a12;
+    --sidebar-text: #94a3b8;
+    --sidebar-hover: #111827;
+    --sidebar-active: #3b82f6;
   }
   * { box-sizing: border-box; }
   body {
-    margin: 0; color: var(--tinta); font-family: var(--texto); line-height: 1.5;
-    background-color: var(--papel);
-    background-image:
-      linear-gradient(var(--grade) 1px, transparent 1px),
-      linear-gradient(90deg, var(--grade) 1px, transparent 1px);
-    background-size: 26px 26px;
-    padding: 28px 16px 48px;
+    margin: 0; color: var(--ink); font-family: var(--font-sans); line-height: 1.5;
+    background-color: var(--bg); display: flex; min-height: 100vh;
   }
-  main {
-    max-width: 1240px; margin: 0 auto; padding-left: 26px;
-    border-left: 3px solid var(--margem);
+  aside {
+    width: 270px; background: var(--sidebar-bg); color: var(--sidebar-text);
+    padding: 24px 18px; display: flex; flex-direction: column; justify-content: space-between;
+    border-right: 1px solid var(--line); flex-shrink: 0;
   }
-  h1 { font-family: var(--manuscrito); font-size: 2rem; line-height: 1.2; margin: 0 0 4px; color: var(--caneta); }
-  .sub { color: var(--tinta-suave); margin: 0 0 22px; font-size: 1.05rem; }
-  h2 { font-family: var(--manuscrito); font-size: 1.25rem; margin: 0 0 12px; color: var(--tinta); }
+  .brand { font-size: 1.5rem; font-weight: 700; color: #fff; margin-bottom: 24px; display: flex; align-items: center; gap: 8px; }
+  .nav-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; }
+  .nav-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 4px; font-weight: 700; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 14px;
+    background: transparent; border: none; border-radius: 8px; color: var(--sidebar-text);
+    font: 600 0.95rem var(--font-sans); cursor: pointer; text-align: left; transition: all 0.15s;
+  }
+  .nav-item:hover { background: var(--sidebar-hover); color: #fff; }
+  .nav-item[aria-current="true"] { background: var(--sidebar-active); color: #fff; }
 
-  .folha {
-    background: var(--folha); border: 1px solid var(--borda); border-radius: 8px;
-    padding: 20px; margin-bottom: 18px; box-shadow: 0 2px 0 var(--borda);
+  .main-wrapper { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  header {
+    padding: 24px 32px; border-bottom: 1px solid var(--line); background: var(--card-bg);
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
   }
-  .aviso {
-    display: none; background: var(--marca-fundo); border: 1px dashed var(--marca-borda);
-    border-radius: 8px; padding: 10px 14px; margin-bottom: 18px; font-size: .92rem;
+  .header-titles h1 { font-size: 1.6rem; margin: 0 0 4px; color: var(--ink); font-weight: 700; }
+  .header-titles p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+  .header-actions { display: flex; gap: 12px; align-items: center; }
+
+  .mode-switch {
+    display: flex; background: var(--line); padding: 4px; border-radius: 10px; gap: 4px;
+  }
+  .mode-tab {
+    padding: 8px 16px; border: none; border-radius: 8px; background: transparent;
+    color: var(--muted); font: 600 0.9rem var(--font-sans); cursor: pointer; transition: all 0.15s;
+  }
+  .mode-tab[aria-selected="true"] { background: var(--card-bg); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+
+  content { padding: 32px; max-width: 1200px; width: 100%; margin: 0 auto; flex: 1; }
+
+  .card {
+    background: var(--card-bg); border: 1px solid var(--line); border-radius: 12px;
+    padding: 24px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+  }
+  .didactic-intro {
+    background: var(--primary-soft); border-left: 4px solid var(--primary); padding: 14px 18px;
+    border-radius: 0 8px 8px 0; margin-bottom: 20px; font-size: 0.95rem; color: var(--ink);
+  }
+  .didactic-intro strong { color: var(--primary); font-size: 1.05rem; display: block; margin-bottom: 2px; }
+
+  .inputs-row { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 16px; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 0.9rem; font-weight: 600; color: var(--muted); }
+  .field input {
+    width: 100px; padding: 10px 12px; font: 600 1.2rem var(--font-math); text-align: center;
+    color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
+  }
+  .field input:focus { border-color: var(--primary); outline: none; background: var(--card-bg); }
+
+  .equation-box {
+    font-family: var(--font-math); font-size: 1.35rem; padding: 16px; background: var(--bg);
+    border: 1px dashed var(--line); border-radius: 8px; text-align: center; margin-bottom: 20px; color: var(--ink);
   }
 
-  .campos { display: flex; gap: 14px; flex-wrap: wrap; align-items: end; }
-  label { display: flex; flex-direction: column; gap: 4px; font-family: var(--manuscrito); font-size: 1.1rem; color: var(--caneta); }
-  input {
-    width: 92px; padding: 10px 8px; font: 600 1.3rem var(--math); text-align: center;
-    color: var(--tinta); background: var(--papel);
-    border: 2px solid var(--borda); border-radius: 8px;
+  .btn {
+    padding: 10px 20px; border-radius: 8px; font: 600 0.95rem var(--font-sans); cursor: pointer; border: none;
+    display: inline-flex; align-items: center; gap: 8px; transition: background 0.15s;
   }
-  input:focus { border-color: var(--caneta); outline: none; background: #fff; }
-  button {
-    font: 600 1rem var(--texto); cursor: pointer; border-radius: 8px;
-    border: 2px solid var(--borda); background: var(--folha); color: var(--tinta);
-    padding: 10px 18px;
-  }
-  button:hover:not(:disabled) { border-color: var(--caneta); }
-  button.principal { background: var(--caneta); border-color: var(--caneta); color: #fff; }
-  button.principal:hover:not(:disabled) { background: #2450b4; border-color: #2450b4; }
-  button.marca { background: var(--marca); border-color: var(--marca-borda); }
-  button.marca:hover:not(:disabled) { border-color: #c9ad25; }
-  button:disabled { opacity: .4; cursor: not-allowed; }
-  button:focus-visible, input:focus-visible { outline: 3px solid var(--caneta); outline-offset: 2px; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-light { background: var(--bg); color: var(--ink); border: 1px solid var(--line); }
+  .btn-light:hover { background: var(--line); }
 
-  [hidden] { display: none !important; }
-  .abas { display: flex; gap: 8px; margin: 0 0 14px; }
-  .aba {
-    font: 600 1rem var(--manuscrito); padding: 8px 18px; border-radius: 999px; cursor: pointer;
-    background: var(--folha); color: var(--tinta-suave); border: 2px solid var(--borda);
-  }
-  .aba[aria-selected="true"] { background: var(--caneta); color: #fff; border-color: var(--caneta); }
-  .topo { display: flex; gap: 20px 28px; align-items: center; flex-wrap: wrap; }
-  .equacao {
-    flex: 1; min-width: 240px; text-align: center;
-    font: italic 2.1rem var(--math); letter-spacing: .02em; color: var(--tinta);
-  }
-  .equacao span { background: linear-gradient(transparent 62%, var(--marca) 62%); padding: 0 6px; }
+  .error-box { display: none; background: var(--error-soft); border: 1px solid var(--error); color: var(--error); padding: 12px; border-radius: 8px; margin-bottom: 16px; font-size: 0.92rem; }
 
-  /* Tabuleiro: as etapas viram casas de um caminho em zigue-zague */
-  .tabuleiro { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 38px; margin: 10px 4px 22px; }
-  .passo {
-    position: relative; padding: 12px 14px; border-radius: 8px; min-height: 118px;
-    background: var(--folha); border: 1px solid var(--borda); color: var(--tinta-suave);
+  /* Tabuleiro e Etapas (Modo Cálculo) */
+  .tabuleiro { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; margin-bottom: 20px; }
+  .casa {
+    background: var(--card-bg); border: 1px solid var(--line); border-radius: 10px; padding: 16px;
+    display: flex; flex-direction: column; gap: 8px;
   }
-  .passo .topo-passo { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
-  .passo .num {
-    flex: none; width: 30px; height: 30px; border-radius: 50%;
-    display: grid; place-items: center; font: 700 .95rem var(--math);
-    color: #fff; background: var(--caneta);
-  }
-  .passo.t-raiz .num { background: var(--roxo); }
-  .passo.t-fim .num { background: var(--certo); }
-  .passo.t-eq .num { background: var(--tinta); }
-  .passo .tit { font-family: var(--manuscrito); font-size: 1rem; line-height: 1.2; color: var(--tinta); }
-  .passo .txt { font-size: .96rem; line-height: 1.45; word-break: break-word; }
-  .passo.atual {
-    background: var(--marca-fundo); border-color: var(--marca-borda); color: var(--tinta);
-    box-shadow: 0 2px 0 var(--marca-borda);
-  }
-  .passo.atual::before {
-    content: ""; position: absolute; top: -11px; right: -11px; width: 22px; height: 22px;
-    border-radius: 50%; background: var(--margem); border: 3px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3);
-  }
-  .passo.futuro { background: transparent; border: 2px dashed var(--borda); }
-  .passo.futuro .num { background: var(--borda); color: var(--tinta-suave); }
-  .passo.futuro .tit, .passo.futuro .txt { visibility: hidden; }
-  .passo::after {
-    position: absolute; width: 28px; height: 28px; line-height: 24px; text-align: center;
-    border-radius: 50%; background: #fff; border: 2px solid var(--borda); color: var(--caneta); font-weight: 700;
-  }
-  .passo.r::after { content: "→"; right: -33px; top: calc(50% - 14px); }
-  .passo.l::after { content: "←"; left: -33px; top: calc(50% - 14px); }
-  .passo.d::after { content: "↓"; bottom: -33px; left: calc(50% - 14px); }
+  .casa-num { font-size: 0.82rem; color: var(--primary); font-weight: 700; text-transform: uppercase; }
+  .casa-titulo { font-weight: 700; font-size: 1rem; color: var(--ink); }
+  .casa-corpo { font-size: 0.92rem; color: var(--muted); font-family: var(--font-math); }
 
-  .chegada {
-    border-radius: 8px; padding: 14px 16px; min-height: 118px;
-    border: 2px dashed var(--certo); color: var(--tinta-suave);
-    display: flex; flex-direction: column; justify-content: center;
+  /* Ícone de Dica / Tooltip */
+  .info-icon {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 18px; height: 18px; border-radius: 50%; background: var(--primary-soft);
+    color: var(--primary); font-size: 0.75rem; font-weight: bold; cursor: help;
+    margin-left: 6px; position: relative; vertical-align: middle;
   }
-  .chegada.pronta { background: var(--folha); border-style: solid; color: var(--tinta); }
-  .chegada .rotulo { font-family: var(--manuscrito); color: var(--certo); font-size: 1.1rem; }
-  .chegada .valor { font: 600 1.45rem var(--math); margin-bottom: 8px; }
-
-  .controles { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 6px; }
-  .controles button { min-width: 124px; font-size: 1.05rem; }
-  #contador { color: var(--tinta-suave); font-size: .95rem; text-align: center; }
-  #erro {
-    display: none; color: var(--erro); background: #fff; border: 2px solid var(--erro);
-    border-radius: 8px; padding: 12px 14px; margin-bottom: 18px; white-space: pre-wrap;
+  .info-icon:hover::after {
+    content: attr(data-tooltip);
+    position: absolute; bottom: 125%; left: 50%; transform: translateX(-50%);
+    background: var(--sidebar-bg); color: #fff; padding: 6px 10px; border-radius: 6px;
+    font-size: 0.8rem; font-weight: normal; width: 220px; text-align: left; z-index: 10;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1); line-height: 1.3;
   }
-  .dica { color: var(--tinta-suave); font-size: .88rem; margin: 10px 0 0; }
 
-  #grafico svg { width: 100%; height: auto; max-height: 270px; display: block; margin: 0 auto; }
-  .g-grade { stroke: #dbe7f7; stroke-width: 1; }
-  .g-eixo { stroke: var(--tinta); stroke-width: 1.8; }
-  .g-curva { fill: none; stroke: var(--caneta); stroke-width: 3.4; stroke-linecap: round; }
-  .g-raiz { fill: var(--certo); stroke: #fff; stroke-width: 2.5; }
-  .g-vertice { fill: #fff; stroke: var(--roxo); stroke-width: 2.5; }
-  .g-txt { fill: var(--tinta-suave); font-size: 12px; font-family: var(--texto); }
-  .g-vtxt { fill: var(--roxo); font-size: 12px; font-weight: 600; font-family: var(--texto); }
-  .g-raiz-txt { fill: var(--certo); font-size: 14px; font-weight: 700; font-family: var(--texto);
-    paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; }
-  .legenda { color: var(--tinta-suave); margin: 6px 0 0; font-size: .92rem; }
+  /* Gráfico */
+  .grafico-card { margin-top: 24px; padding: 20px; background: var(--card-bg); border: 1px solid var(--line); border-radius: 12px; text-align: center; }
+  .grafico-card svg { width: 100%; height: auto; max-height: 300px; display: block; margin: 0 auto; }
+  .g-eixo { stroke: var(--muted); stroke-width: 1.5; }
+  .g-parabola { fill: none; stroke: var(--primary); stroke-width: 3; }
+  .g-ponto { fill: var(--accent); }
+  .g-raiz { fill: var(--error); }
 
-  @media (max-width: 560px) {
-    main { padding-left: 14px; }
-    h1 { font-size: 1.6rem; }
-    .equacao { font-size: 1.6rem; flex-basis: 100%; }
-    input { width: 78px; }
+  /* Modo Desafio / Gamificação */
+  .challenge-board { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-bottom: 20px; }
+  .challenge-step {
+    background: var(--card-bg); border: 1px solid var(--line); border-radius: 10px; padding: 16px;
+    display: flex; flex-direction: column; gap: 8px;
   }
-  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  .challenge-step-label { font-size: 0.82rem; color: var(--accent); font-weight: 700; text-transform: uppercase; }
+  .challenge-equation { font-family: var(--font-math); font-size: 1.05rem; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .blank-input {
+    width: 85px; padding: 6px 8px; font: 600 1.1rem var(--font-math); text-align: center;
+    background: var(--bg); border: 2px dashed var(--accent); border-radius: 6px; color: var(--ink);
+  }
+  .blank-input:focus { border-style: solid; outline: none; border-color: var(--accent); background: var(--card-bg); }
+  .blank-input.correct { border-color: var(--success); background: var(--success-soft); color: var(--success); }
+  .blank-input.incorrect { border-color: var(--error); background: var(--error-soft); color: var(--error); }
+
+  .game-stats { display: flex; gap: 12px; }
+  .stat-chip { background: var(--bg); border: 1px solid var(--line); padding: 8px 14px; border-radius: 8px; text-align: center; }
+  .stat-num { font-size: 1.2rem; font-weight: 700; color: var(--primary); font-family: var(--font-math); }
+  .stat-caption { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; font-weight: 600; }
+
+  .game-feedback { margin-top: 12px; padding: 12px; border-radius: 8px; font-weight: 600; text-align: center; display: none; }
+  .game-feedback.good { background: var(--success-soft); color: var(--success); border: 1px solid var(--success); display: block; }
+  .game-feedback.bad { background: var(--error-soft); color: var(--error); border: 1px solid var(--error); display: block; }
+
+  @media(max-width: 768px) {
+    body { flex-direction: column; }
+    aside { width: 100%; border-right: none; border-bottom: 1px solid var(--line); }
+    content { padding: 16px; }
+  }
 </style>
 </head>
 <body>
-<main>
-  <h1 id="titulo">Equação do 2º grau</h1>
-  <div class="abas" role="tablist" aria-label="Escolha a função da NOX">
-    <button type="button" class="aba" role="tab" id="abaB" aria-selected="true" title="Resolve equações do 2º grau com a fórmula de Bhaskara">Bhaskara</button>
-    <button type="button" class="aba" role="tab" id="abaF" aria-selected="false" title="Multiplica n por todos os inteiros positivos menores que ele">Fatorial</button>
-  </div>
-  <p class="sub" id="subtitulo">Digite a, b e c e veja a resolução passo a passo.</p>
-  <p class="sub"><b>Clique em Avançar</b> para ver a próxima etapa.</p>
 
-  <div id="aviso" class="aviso">
-    Modo de teste: a NOX não está conectada, então esta tela mostra uma resposta de exemplo (a = 1, b = -3, c = 2).
-  </div>
-
-  <section class="folha topo">
-    <form id="form" class="campos">
-      <label class="so-b">a <input id="a" inputmode="decimal" value="1" autocomplete="off"></label>
-      <label class="so-b">b <input id="b" inputmode="decimal" value="-3" autocomplete="off"></label>
-      <label class="so-b">c <input id="c" inputmode="decimal" value="2" autocomplete="off"></label>
-      <label class="so-f" hidden>n <input id="n" inputmode="numeric" value="5" autocomplete="off"></label>
-      <button type="submit" class="principal">Resolver</button>
-    </form>
-    <div class="equacao" id="eq" aria-live="polite"></div>
-  </section>
-
-  <div id="erro" role="alert"></div>
-
-  <section class="folha" id="areaPassos" hidden>
-    <div class="tabuleiro" id="tabuleiro" aria-live="polite"></div>
-    <div class="controles">
-      <button id="voltar" type="button" aria-label="Voltar uma etapa">◀ Voltar</button>
-      <span id="contador"></span>
-      <button id="avancar" type="button" class="principal" aria-label="Avançar uma etapa">Avançar ▶</button>
+  <aside>
+    <div>
+      <div class="brand">⚡ NOX</div>
+      
+      <div class="nav-group">
+        <div class="nav-label">Operações</div>
+        <button class="nav-item" id="navBhaskara" aria-current="true">
+          Equação do 2º Grau
+        </button>
+        <button class="nav-item" id="navFactorial" aria-current="false">
+          Fatorial
+        </button>
+      </div>
     </div>
-    <p class="dica">Dica: use as setas ← e → do teclado.</p>
-  </section>
-</main>
+    
+    <div style="font-size: 0.8rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px;">
+      NOX Engine v3.5
+    </div>
+  </aside>
 
-<!-- O runtime do construtor entrega esta ponte ao carregar a página -->
-<script src="/bridge.js"></script>
+  <div class="main-wrapper">
+    <header>
+      <div class="header-titles">
+        <h1 id="mainTitle">Equação do 2º Grau</h1>
+        <p id="mainSubtitle">Resolva equações do tipo ax² + bx + c = 0 passo a passo com Bhaskara e visualize o gráfico da parábola.</p>
+      </div>
+      <div class="header-actions">
+        <div class="mode-switch" role="tablist">
+          <button class="mode-tab" id="tabCalculation" role="tab" aria-selected="true">Cálculo Normal</button>
+          <button class="mode-tab" id="tabChallenge" role="tab" aria-selected="false">🎮 Desafio / Jogo</button>
+        </div>
+        <button class="btn btn-light" id="themeToggle" title="Alternar tema">🌓</button>
+      </div>
+    </header>
+
+    <content>
+      <div id="errorBox" class="error-box"></div>
+
+      <!-- VIEW: CÁLCULO NORMAL -->
+      <div id="calculationView">
+        <div class="card">
+          <div class="didactic-intro" id="didacticIntro">
+            <strong>Objetivo do Cálculo</strong>
+            <span id="introText">A fórmula de Bhaskara utiliza os coeficientes a, b e c para determinar o discriminante (Δ) e encontrar os pontos exatos onde a parábola intercepta o eixo x (raízes reais).</span>
+          </div>
+
+          <form id="calcForm" class="inputs-row">
+            <!-- Coeficientes da Equação (Bhaskara) -->
+            <div class="field group-bhaskara"><label for="inputA">Coeficiente a</label><input id="inputA" inputmode="decimal" value="1" autocomplete="off"></div>
+            <div class="field group-bhaskara"><label for="inputB">Coeficiente b</label><input id="inputB" inputmode="decimal" value="-3" autocomplete="off"></div>
+            <div class="field group-bhaskara"><label for="inputC">Coeficiente c</label><input id="inputC" inputmode="decimal" value="2" autocomplete="off"></div>
+            
+            <!-- Campo Fatorial (N) -->
+            <div class="field group-fatorial" style="display: none;"><label for="inputN">Número (n)</label><input id="inputN" inputmode="numeric" value="5" autocomplete="off"></div>
+
+            <button type="submit" class="btn btn-primary">Resolver</button>
+            <button type="button" class="btn btn-light" id="randomizeBtn">Sortear Valores</button>
+          </form>
+
+          <div class="equation-box" id="equationPreview">1x² + (-3)x + (2) = 0</div>
+        </div>
+
+        <div class="card" id="stepsCard" hidden>
+          <h2 style="font-size: 1.1rem; margin-bottom: 16px; color: var(--primary);">Etapas da Resolução</h2>
+          <div class="tabuleiro" id="tabuleiroContainer"></div>
+        </div>
+
+        <div class="grafico-card" id="graphCard" hidden>
+          <h2 style="font-size: 1.1rem; margin-bottom: 12px; color: var(--primary);">Gráfico da Parábola</h2>
+          <div id="svgContainer"></div>
+        </div>
+      </div>
+
+      <!-- VIEW: DESAFIO / GAMIFICAÇÃO -->
+      <div id="challengeView" hidden>
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
+            <div>
+              <h2 id="challengeTitle" style="font-size: 1.15rem; margin: 0 0 4px; color: var(--accent);">Modo Desafio: Complete as Lacunas</h2>
+              <p style="margin: 0; color: var(--muted); font-size: 0.92rem;">Todas as etapas do cálculo são exibidas. Preencha os quadros em branco para testar seu raciocínio.</p>
+            </div>
+            <div class="game-stats">
+              <div class="stat-chip"><div class="stat-num" id="statPoints">0</div><div class="stat-caption">Pontos</div></div>
+              <div class="stat-chip"><div class="stat-num" id="statCorrect">0</div><div class="stat-caption">Acertos</div></div>
+            </div>
+          </div>
+
+          <div class="inputs-row" style="align-items: flex-end;">
+            <div class="field challenge-bhaskara-field"><label for="gameA">Coeficiente a</label><input id="gameA" inputmode="decimal" value="1" autocomplete="off"></div>
+            <div class="field challenge-bhaskara-field"><label for="gameB">Coeficiente b</label><input id="gameB" inputmode="decimal" value="-3" autocomplete="off"></div>
+            <div class="field challenge-bhaskara-field"><label for="gameC">Coeficiente c</label><input id="gameC" inputmode="decimal" value="2" autocomplete="off"></div>
+            
+            <div class="field challenge-factorial-field" style="display: none;"><label for="gameN">Número (n)</label><input id="gameN" inputmode="numeric" value="5" autocomplete="off"></div>
+
+            <div class="field"><label for="blankCount">Casas em branco</label><input id="blankCount" type="number" min="1" max="6" value="3"></div>
+
+            <button type="button" class="btn btn-primary" id="startChallengeBtn" style="background: var(--accent);">Gerar Exercício</button>
+            <button type="button" class="btn btn-light" id="randomGameBtn">Sortear</button>
+          </div>
+
+          <div class="equation-box" id="gameEquationPreview" style="border-color: var(--accent); color: var(--accent);">ax² + bx + c = 0</div>
+        </div>
+
+        <div class="card" id="challengeBoardCard" hidden>
+          <div class="challenge-board" id="challengeBoard"></div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px;">
+            <span id="challengeHelpText" style="color: var(--muted); font-size: 0.9rem;">Preencha todos os quadros destacados e clique em Conferir.</span>
+            <button type="button" class="btn btn-primary" id="submitChallengeBtn" style="background: var(--success);">Conferir Respostas</button>
+          </div>
+          <div id="gameFeedback" class="game-feedback"></div>
+        </div>
+      </div>
+    </content>
+  </div>
+
 <script>
-  // Resposta de exemplo, usada SOMENTE quando a NOX não está conectada (teste da tela)
-  const AMOSTRA = [
-    ">>> bhaskara(1, -3, 2)", "",
-    "Etapa 1 - Simbolos reconhecidos:", "IDENTIFICADOR(bhaskara) | ...", "",
-    "Etapa 5 - Resolucao:", "",
-    "Resolucao da equacao:",
-    "Equacao: 1x² + (-3)x + (2) = 0",
-    "Etapa 1 - Formula do discriminante: Δ = b² - 4 × a × c. O Δ mostra quantas raizes reais a equacao tem.",
-    "Etapa 2 - Substituicao: aqui a = 1, b = -3 e c = 2. Trocando na formula: Δ = (-3)² - 4 × (1) × (2)",
-    "Etapa 3 - Calculo: primeiro o quadrado e o produto, depois a subtracao: Δ = 9 - 8 = 1",
-    "Etapa 4 - Formula resolutiva: x = (-b ± √Δ) / (2a). O ± quer dizer 'mais ou menos': fazemos a conta uma vez com + (x₁) e outra com - (x₂). Como Δ > 0, existem duas raizes reais diferentes.",
-    "Etapa 5 - Substituicao de x₁: usando o sinal +, x₁ = (-(-3) + √1) / (2 × (1))",
-    "Etapa 6 - Calculo de x₁: x₁ = (3 + 1) / 2 = 2",
-    "Etapa 7 - Substituicao de x₂: usando o sinal -, x₂ = (-(-3) - √1) / (2 × (1))",
-    "Etapa 8 - Calculo de x₂: x₂ = (3 - 1) / 2 = 1",
-    "Conclusao: x₁ = 2 e x₂ = 1. Sao os pontos onde a parabola corta o eixo x.", "",
-    "Resposta:", "x1 = 2; x2 = 1", ""
-  ].join("\n");
-
-  const AMOSTRA_FAT = [
-    ">>> fatorial(5)", "", "Etapa 5 - Resolucao:", "", "Passo a passo do fatorial:",
-    "Etapa 1 - Definicao: n! = produto de n por todos os inteiros positivos menores que ele.",
-    "Etapa 2 - Expansao: 5! = 5 × 4 × 3 × 2 × 1",
-    "Etapa 3 - Multiplicando: 5 × 4 = 20",
-    "Etapa 4 - Multiplicando: 20 × 3 = 60",
-    "Etapa 5 - Multiplicando: 60 × 2 = 120",
-    "Conclusao: 5! = 5 × 4 × 3 × 2 × 1 = 120.", "", "Resposta:", "120", ""
-  ].join("\n");
-  let OP = "bhaskara";
-  const temPonte = typeof window.LinguagemAluno !== "undefined";
-  if (!temPonte) document.getElementById("aviso").style.display = "block";
-
-  async function executarNox(codigo) {
-    if (temPonte) return await window.LinguagemAluno.executar(codigo);
-    return { ok: true, resultado: codigo.startsWith("fatorial") ? AMOSTRA_FAT : AMOSTRA };
-  }
-
-  // Separa as etapas da Bhaskara do resto da saída da NOX
-  function extrairEtapas(texto) {
-    const linhas = String(texto).split(/\r?\n/);
-    const ini = linhas.findIndex(l => /^Etapa 5 - (Resolu|Execu)/.test(l));
-    const fim = linhas.findIndex(l => l.startsWith("Resposta") || l.startsWith("Resultado final"));
-    const limpar = arr => arr.map(s => s.trim()).filter(Boolean);
-    if (ini >= 0 && fim > ini) {
-      return {
-        passos: limpar(linhas.slice(ini + 1, fim)).filter(l => !/^(Resolucao da equacao|Passo a passo do fatorial)/.test(l)),
-        final: limpar(linhas.slice(fim + 1)).join(" ")
-      };
-    }
-    return { passos: limpar(linhas), final: "" };
-  }
-
-  // ---------- Textos: acentos e separação em número / título / explicação ----------
-  const ACENTOS = [
-    [/\bdefinicao\b/g, "definição"], [/\bDefinicao\b/g, "Definição"], [/\bExpansao\b/g, "Expansão"], [/\bmultiplicacao\b/g, "multiplicação"],
-    [/\bFormula\b/g, "Fórmula"], [/\bformula\b/g, "fórmula"],
-    [/\bSubstituicao\b/g, "Substituição"], [/\bCalculo\b/g, "Cálculo"],
-    [/\bConclusao\b/g, "Conclusão"], [/\bEquacao\b/g, "Equação"], [/\bequacao\b/g, "equação"],
-    [/\bRaizes\b/g, "Raízes"], [/\braizes\b/g, "raízes"],
-    [/\bNao\b/g, "Não"], [/\bnao\b/g, "não"], [/\bSao\b/g, "São"], [/\bsao\b/g, "são"],
-    [/\bparabola\b/g, "parábola"], [/\bsubtracao\b/g, "subtração"], [/\bnumero\b/g, "número"]
-  ];
-  const acentuar = t => ACENTOS.reduce((s, [re, novo]) => s.replace(re, novo), t);
-
-  function lerPasso(linha) {
-    let m = linha.match(/^Etapa (\d+) - ([^:]+):\s*(.*)$/);
-    let p;
-    if (m) p = { num: m[1], titulo: m[2], corpo: m[3] };
-    else if ((m = linha.match(/^Etapa (\d+) - (.*)$/))) p = { num: m[1], titulo: "O que o Δ diz", corpo: m[2] };
-    else if ((m = linha.match(/^(Equacao|Conclusao): (.*)$/))) {
-      p = { num: m[1] === "Conclusao" ? "✓" : "=", titulo: m[1], corpo: m[2], tipo: m[1] === "Conclusao" ? "fim" : "eq" };
-    } else p = { num: "•", titulo: "", corpo: linha };
-    if (!p.tipo) p.tipo = /x₁|x₂|resolutiva/.test(p.titulo) ? "raiz" : "delta";
-    return { num: p.num, titulo: acentuar(p.titulo), corpo: acentuar(p.corpo), tipo: p.tipo };
-  }
-
-  // ---------- Equação bonita ----------
-  const fmtNum = n => (Math.round(n * 100) / 100).toString().replace(".", ",");
-  function termo(coef, suf, primeiro) {
-    if (coef === 0) return "";
-    const abs = Math.abs(coef);
-    const num = (abs === 1 && suf) ? "" : fmtNum(abs);
-    if (primeiro) return (coef < 0 ? "−" : "") + num + suf;
-    return " " + (coef < 0 ? "−" : "+") + " " + num + suf;
-  }
-  function equacaoBonita(a, b, c) {
-    let t = termo(a, "x²", true);
-    t += termo(b, "x", t === "");
-    t += termo(c, "", t === "");
-    return (t || "0") + " = 0";
-  }
-  function numeroOuNulo(id) {
-    const txt = document.getElementById(id).value.trim().replace(",", ".");
-    const n = Number(txt);
-    return txt !== "" && Number.isFinite(n) ? n : null;
-  }
-  function atualizarEquacao() {
-    const alvo = document.getElementById("eq");
-    alvo.textContent = "";
-    const s = document.createElement("span");
-    if (OP === "fatorial") {
-      const n = numeroOuNulo("n");
-      s.textContent = n === null ? "n! = ?" : fmtNum(n) + "! = ?";
-      alvo.appendChild(s);
-      return;
-    }
-    const a = numeroOuNulo("a"), b = numeroOuNulo("b"), c = numeroOuNulo("c");
-    s.textContent = (a === null || b === null || c === null) ? "ax² + bx + c = 0" : equacaoBonita(a, b, c);
-    alvo.appendChild(s);
-  }
-
-  // ---------- Gráfico da parábola (SVG, sem bibliotecas) ----------
-  let COEF = { a: 1, b: -3, c: 2 };
-  let DADOS = null; // dados do gráfico calculados pela NOX (função GRAFICO)
-
-  function lerDadosGrafico(texto) {
-    const pega = nome => {
-      const m = String(texto).match(new RegExp("^" + nome + " = (.*)$", "m"));
-      return m ? m[1].trim() : null;
+  (() => {
+    const state = {
+      mode: "bhaskara",
+      view: "calculation",
+      steps: [],
+      challenge: null,
+      gameStats: { points: 0, correct: 0 }
     };
-    const v = pega("vertice"), r = pega("raizes"), j = pega("janela"), p = pega("pontos");
-    if (!v || !r || !j || !p) return null;
-    const nums = t => t.split(";").map(Number);
-    const vert = nums(v), jan = nums(j);
-    const pontos = p.split("|").map(q => q.trim().split(",").map(Number));
-    const raizes = r === "nenhuma" ? [] : nums(r);
-    if ([...vert, ...jan].some(isNaN) || pontos.some(q => q.length !== 2 || q.some(isNaN)) || raizes.some(isNaN)) return null;
-    return { xv: vert[0], yv: vert[1], raizes: raizes, x0: jan[0], x1: jan[1], pontos: pontos };
-  }
-  function passoNice(faixa) {
-    const bruto = faixa / 8, pot = Math.pow(10, Math.floor(Math.log10(bruto)));
-    const f = bruto / pot;
-    return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * pot;
-  }
-  function desenharGrafico(a, b, c) {
-    const W = 640, H = 360, m = { l: 46, r: 22, t: 22, b: 34 };
-    const delta = b * b - 4 * a * c;
-    let xv = -b / (2 * a), yv = a * xv * xv + b * xv + c;
-    if (DADOS) { xv = DADOS.xv; yv = DADOS.yv; }
-    let raizes = [], meio = 3;
-    if (delta >= 0) {
-      const s = Math.sqrt(delta);
-      raizes = [(-b + s) / (2 * a), (-b - s) / (2 * a)];
-      meio = Math.max(3, Math.abs(raizes[0] - xv) * 1.6 + 0.6);
+
+    const byId = id => document.getElementById(id);
+    const fmt = n => (Math.round(n * 100) / 100).toString().replace(".", ",");
+
+    function termo(coef, suf, primeiro) {
+      if (coef === 0) return "";
+      const abs = Math.abs(coef);
+      const num = (abs === 1 && suf) ? "" : fmt(abs);
+      if (primeiro) return (coef < 0 ? "−" : "") + num + suf;
+      return " " + (coef < 0 ? "−" : "+") + " " + num + suf;
     }
-    let x0 = xv - meio, x1 = xv + meio;
-    if (DADOS) { raizes = DADOS.raizes; x0 = DADOS.x0; x1 = DADOS.x1; }
-    const f = x => a * x * x + b * x + c;
-    const baseMin = Math.min(0, yv), baseMax = Math.max(0, yv);
-    const alt = Math.max(baseMax - baseMin, 2) * 1.3;
-    const y0 = a > 0 ? baseMin - alt * 0.12 : baseMin - alt;
-    const y1 = a > 0 ? baseMax + alt : baseMax + alt * 0.12;
-    const sx = x => m.l + (x - x0) / (x1 - x0) * (W - m.l - m.r);
-    const sy = y => H - m.b - (y - y0) / (y1 - y0) * (H - m.t - m.b);
-    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Gráfico da parábola">';
-    const px = passoNice(x1 - x0), py = passoNice(y1 - y0);
-    const eixoY = (x0 <= 0 && 0 <= x1) ? sx(0) : m.l;
-    const eixoX = (y0 <= 0 && 0 <= y1) ? sy(0) : H - m.b;
-    for (let x = Math.ceil(x0 / px) * px; x <= x1; x += px) {
-      svg += '<line class="g-grade" x1="' + sx(x) + '" y1="' + m.t + '" x2="' + sx(x) + '" y2="' + (H - m.b) + '"/>';
-      if (Math.abs(x) > 1e-9) svg += '<text class="g-txt" x="' + sx(x) + '" y="' + (eixoX + 16) + '" text-anchor="middle">' + fmtNum(x) + '</text>';
+
+    function updateEquationPreview() {
+      if (state.mode === "bhaskara") {
+        const a = Number(byId("inputA").value.replace(",", ".")) || 0;
+        const b = Number(byId("inputB").value.replace(",", ".")) || 0;
+        const c = Number(byId("inputC").value.replace(",", ".")) || 0;
+        let t = termo(a, "x²", true);
+        t += termo(b, "x", t === "");
+        t += termo(c, "", t === "");
+        byId("equationPreview").textContent = (t || "0") + " = 0";
+      } else {
+        const n = Number(byId("inputN").value.replace(",", ".")) || 0;
+        byId("equationPreview").textContent = `${n}! = produto dos inteiros de ${n} até 1`;
+      }
     }
-    for (let y = Math.ceil(y0 / py) * py; y <= y1; y += py) {
-      svg += '<line class="g-grade" x1="' + m.l + '" y1="' + sy(y) + '" x2="' + (W - m.r) + '" y2="' + sy(y) + '"/>';
-      if (Math.abs(y) > 1e-9) svg += '<text class="g-txt" x="' + (eixoY - 8) + '" y="' + (sy(y) + 4) + '" text-anchor="end">' + fmtNum(y) + '</text>';
+
+    // 7 etapas completas e detalhadas do Bhaskara
+    function gerarPassosBhaskara(a, b, c) {
+      const b2 = b * b;
+      const fourac = 4 * a * c;
+      const delta = b2 - fourac;
+      const passos = [
+        { title: "Fórmula do Discriminante", body: "Δ = b² − 4ac", explanation: "O discriminante (Δ) indica quantas raízes reais a equação do 2º grau possui." }
+      ];
+
+      if (delta >= 0) {
+        const root = Math.sqrt(delta);
+        const negB = -b;
+        const den = 2 * a;
+        const x1 = (negB + root) / den;
+        const x2 = (negB - root) / den;
+        passos.push(
+          { title: "Substituição dos Valores", body: `Δ = (${fmt(b)})² − 4 × (${fmt(a)}) × (${fmt(c)})`, explanation: "Substituímos os coeficientes a, b e c na fórmula do discriminante." },
+          { title: "Cálculo do Discriminante", body: `Δ = ${fmt(b2)} − ${fmt(fourac)} = ${fmt(delta)}`, explanation: "Efetuamos a potenciação e a multiplicação para encontrar o valor numérico de Δ." },
+          { title: "Fórmula Resolutiva", body: "x = (−b ± √Δ) / 2a", explanation: "Como Δ ≥ 0, utilizamos a fórmula de Bhaskara para calcular as duas raízes reais." },
+          { title: "Raiz x₁", body: `x₁ = (−(${fmt(b)}) + √${fmt(delta)}) / (2 × ${fmt(a)}) = ${fmt(x1)}`, explanation: "Cálculo da primeira raiz (x₁) utilizando o operador de adição (+)." },
+          { title: "Raiz x₂", body: `x₂ = (−(${fmt(b)}) − √${fmt(delta)}) / (2 × ${fmt(a)}) = ${fmt(x2)}`, explanation: "Cálculo da segunda raiz (x₂) utilizando o operador de subtração (-)." },
+          { title: "Conclusão", body: `As raízes são x₁ = ${fmt(x1)} e x₂ = ${fmt(x2)}`, explanation: "Pontos exatos onde a parábola intercepta o eixo x (raízes reais)." }
+        );
+      } else {
+        passos.push(
+          { title: "Substituição dos Valores", body: `Δ = (${fmt(b)})² − 4 × (${fmt(a)}) × (${fmt(c)})`, explanation: "Substituímos os coeficientes a, b e c na fórmula do discriminante." },
+          { title: "Cálculo do Discriminante", body: `Δ = ${fmt(b2)} − ${fmt(fourac)} = ${fmt(delta)}`, explanation: "Efetuamos a potenciação e a multiplicação para encontrar o valor numérico de Δ." },
+          { title: "Análise das Raízes", body: `Δ = ${fmt(delta)} < 0`, explanation: "Como o discriminante é negativo, a parábola não intercepta o eixo x e não há raízes reais." }
+        );
+      }
+      return passos;
     }
-    svg += '<line class="g-eixo" x1="' + m.l + '" y1="' + eixoX + '" x2="' + (W - m.r) + '" y2="' + eixoX + '"/>';
-    svg += '<line class="g-eixo" x1="' + eixoY + '" y1="' + m.t + '" x2="' + eixoY + '" y2="' + (H - m.b) + '"/>';
-    svg += '<text class="g-txt" x="' + (W - m.r) + '" y="' + (eixoX - 8) + '" text-anchor="end">x</text>';
-    svg += '<text class="g-txt" x="' + (eixoY + 8) + '" y="' + (m.t + 10) + '">y</text>';
-    let d = "";
-    const pts = DADOS ? DADOS.pontos : Array.from({ length: 161 }, (_, i) => { const x = x0 + (x1 - x0) * i / 160; return [x, f(x)]; });
-    pts.forEach((q, i) => { d += (i ? "L" : "M") + sx(q[0]).toFixed(1) + "," + sy(q[1]).toFixed(1); });
-    svg += '<clipPath id="quadro"><rect x="' + m.l + '" y="' + m.t + '" width="' + (W - m.l - m.r) + '" height="' + (H - m.t - m.b) + '"/></clipPath>';
-    svg += '<path class="g-curva" clip-path="url(#quadro)" d="' + d + '"/>';
-    svg += '<circle class="g-vertice" cx="' + sx(xv) + '" cy="' + sy(yv) + '" r="5"/>';
-    if (Math.abs(sy(yv) - sy(0)) > 40) svg += '<text class="g-vtxt" x="' + (sx(xv) + 10) + '" y="' + (sy(yv) + (a > 0 ? 18 : -10)) + '">vértice</text>';
-    if (delta >= 0) {
-      const duplo = delta === 0;
-      raizes.forEach((r, i) => {
-        if (duplo && i === 1) return;
-        svg += '<circle class="g-raiz" cx="' + sx(r) + '" cy="' + sy(0) + '" r="7"/>';
-        const nome = duplo ? "x₁ = x₂ = " : (i === 0 ? "x₁ = " : "x₂ = ");
-        const lado = duplo ? 0 : (r > xv ? 1 : -1);
-        svg += '<text class="g-raiz-txt" x="' + (sx(r) + lado * 12) + '" y="' + (sy(0) - 14) + '" text-anchor="' + (lado > 0 ? "start" : lado < 0 ? "end" : "middle") + '">' + nome + fmtNum(r) + '</text>';
+
+    function gerarPassosFatorial(n) {
+      if (n < 0 || n > 20) throw new Error("Use um número entre 0 e 20 para o fatorial.");
+      if (n === 0 || n === 1) {
+        return [
+          { title: "Definição", body: `${n}! = 1`, explanation: "Por definição matemática, o fatorial de 0 e de 1 é igual a 1." }
+        ];
+      }
+      const passos = [
+        { title: "Definição", body: `${n}!`, explanation: `O fatorial de ${n} é o produto de todos os inteiros positivos menores ou iguais a ${n}.` }
+      ];
+      let acc = BigInt(n);
+      let exp = `${n}`;
+      for (let i = n - 1; i >= 1; i--) {
+        const prev = acc;
+        acc *= BigInt(i);
+        exp += ` × ${i}`;
+        passos.push({ title: `Multiplicando por ${i}`, body: `${prev} × ${i} = ${acc}`, explanation: `Multiplicamos o acumulado anterior por ${i}.` });
+      }
+      passos.push({ title: "Conclusão", body: `${n}! = ${acc}`, explanation: "Resultado final do produto acumulado." });
+      return passos;
+    }
+
+    function desenharGrafico(a, b, c) {
+      const W = 640, H = 300, m = { l: 45, r: 25, t: 25, b: 35 };
+      const delta = b * b - 4 * a * c;
+      const xv = -b / (2 * a), yv = a * xv * xv + b * xv + c;
+      let meio = 3;
+      if (delta >= 0) {
+        const r1 = (-b + Math.sqrt(delta)) / (2 * a);
+        const r2 = (-b - Math.sqrt(delta)) / (2 * a);
+        meio = Math.max(3, Math.abs(r1 - xv) * 1.5 + 1);
+      }
+      const x0 = xv - meio, x1 = xv + meio;
+      const yMin = Math.min(0, yv), yMax = Math.max(0, yv);
+      const alt = Math.max(yMax - yMin, 2) * 1.4;
+      const y0 = a > 0 ? yMin - alt * 0.15 : yMin - alt;
+      const y1 = a > 0 ? yMax + alt : yMax + alt * 0.15;
+
+      const sx = x => m.l + (x - x0) / (x1 - x0) * (W - m.l - m.r);
+      const sy = y => H - m.b - (y - y0) / (y1 - y0) * (H - m.t - m.b);
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+      const eixoY = (x0 <= 0 && 0 <= x1) ? sx(0) : m.l;
+      const eixoX = (y0 <= 0 && 0 <= y1) ? sy(0) : H - m.b;
+
+      svg += `<line class="g-eixo" x1="${m.l}" y1="${eixoX}" x2="${W - m.r}" y2="${eixoX}"/>`;
+      svg += `<line class="g-eixo" x1="${eixoY}" y1="${m.t}" x2="${eixoY}" y2="${H - m.b}"/>`;
+
+      let pathD = "";
+      const passosCurva = 80;
+      for (let i = 0; i <= passosCurva; i++) {
+        const x = x0 + (i / passosCurva) * (x1 - x0);
+        const y = a * x * x + b * x + c;
+        pathD += (i === 0 ? "M" : " L") + `${sx(x).toFixed(1)} ${sy(y).toFixed(1)}`;
+      }
+      svg += `<path class="g-parabola" d="${pathD}"/>`;
+      svg += `<circle class="g-ponto" cx="${sx(xv)}" cy="${sy(yv)}" r="5"/>`;
+      
+      if (delta >= 0) {
+        const r1 = (-b + Math.sqrt(delta)) / (2 * a);
+        const r2 = (-b - Math.sqrt(delta)) / (2 * a);
+        svg += `<circle class="g-raiz" cx="${sx(r1)}" cy="${sy(0)}" r="5"/>`;
+        svg += `<circle class="g-raiz" cx="${sx(r2)}" cy="${sy(0)}" r="5"/>`;
+      }
+      svg += `</svg>`;
+      byId("svgContainer").innerHTML = svg;
+    }
+
+    function renderAllSteps() {
+      const container = byId("tabuleiroContainer");
+      container.innerHTML = "";
+      state.steps.forEach((step, idx) => {
+        const div = document.createElement("div");
+        div.className = "casa";
+        div.innerHTML = `
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div class="casa-num">Etapa ${idx + 1} de ${state.steps.length}</div>
+            ${step.explanation ? `<span class="info-icon" data-tooltip="${step.explanation}">i</span>` : ""}
+          </div>
+          <div class="casa-titulo">${step.title}</div>
+          <div class="casa-corpo">${step.body}</div>
+        `;
+        container.appendChild(div);
       });
     }
-    svg += '</svg>';
-    document.getElementById("grafico").innerHTML = svg;
-    document.getElementById("legenda").textContent =
-      delta > 0 ? "Δ > 0: a parábola corta o eixo x em dois pontos. Esses pontos são as raízes."
-      : delta === 0 ? "Δ = 0: a parábola apenas encosta no eixo x, em um único ponto (raiz dupla)."
-      : "Δ < 0: a parábola não toca o eixo x, por isso não existem raízes reais.";
-  }
 
-  const el = id => document.getElementById(id);
-  let passos = [], final = "", atual = 0;
-
-  function mostrarErro(msg) {
-    el("erro").textContent = msg || "";
-    el("erro").style.display = msg ? "block" : "none";
-  }
-
-  function bonitoFinal(txt) {
-    return acentuar(txt).replace(/x1/g, "x₁").replace(/x2/g, "x₂").replace(/;\s*/g, "   e   ");
-  }
-
-  function colunas() {
-    const w = window.innerWidth;
-    return w >= 1100 ? 4 : w >= 760 ? 3 : w >= 520 ? 2 : 1;
-  }
-
-  function desenhar() {
-    const n = passos.length, cols = colunas();
-    const quadro = el("tabuleiro");
-    quadro.innerHTML = "";
-    quadro.style.setProperty("--cols", cols);
-    for (let i = 0; i < n; i++) {
-      const p = lerPasso(passos[i]);
-      const linha = Math.floor(i / cols), k = i % cols;
-      const li = document.createElement("div");
-      const dir = k < cols - 1 ? (linha % 2 === 0 ? "r" : "l") : "d";
-      li.className = "passo t-" + p.tipo + " " + dir + (i === atual ? " atual" : i > atual ? " futuro" : "");
-      li.style.gridRow = String(linha + 1);
-      li.style.gridColumn = String(linha % 2 === 0 ? k + 1 : cols - k);
-      const topo = document.createElement("div"); topo.className = "topo-passo";
-      const num = document.createElement("span"); num.className = "num"; num.textContent = p.num;
-      topo.appendChild(num);
-      if (p.titulo) { const t = document.createElement("div"); t.className = "tit"; t.textContent = p.titulo; topo.appendChild(t); }
-      const tx = document.createElement("div"); tx.className = "txt"; tx.textContent = p.corpo;
-      li.appendChild(topo); li.appendChild(tx);
-      quadro.appendChild(li);
-    }
-    // casa de chegada: resposta e gráfico
-    const ultimo = atual >= n - 1;
-    const kf = n % cols, restante = cols - kf;
-    const mesmaLinha = kf !== 0 && restante >= 2;
-    const linhaF = mesmaLinha ? Math.floor(n / cols) : Math.ceil(n / cols);
-    const fim = document.createElement("div");
-    fim.className = "chegada" + (ultimo ? " pronta" : "");
-    fim.style.gridRow = String(linhaF + 1);
-    if (mesmaLinha) fim.style.gridColumn = (linhaF % 2 === 0 ? (kf + 1) : 1) + " / span " + restante;
-    else fim.style.gridColumn = "1 / -1";
-    if (ultimo) {
-      if (final) {
-        const rot = document.createElement("span"); rot.className = "rotulo"; rot.textContent = "Resposta";
-        const val = document.createElement("div"); val.className = "valor"; val.textContent = bonitoFinal(final);
-        fim.appendChild(rot); fim.appendChild(val);
-      }
-      if (OP === "bhaskara") {
-        const g = document.createElement("div"); g.id = "grafico";
-        const lg = document.createElement("p"); lg.id = "legenda"; lg.className = "legenda";
-        fim.appendChild(g); fim.appendChild(lg);
-      }
-    } else {
-      const rot = document.createElement("span"); rot.className = "rotulo"; rot.textContent = "Chegada";
-      const t = document.createElement("div"); t.textContent = OP === "bhaskara" ? "A resposta e o gráfico da parábola aparecem aqui, na última casa." : "A resposta aparece aqui, na última casa.";
-      fim.appendChild(rot); fim.appendChild(t);
-    }
-    quadro.appendChild(fim);
-    if (ultimo && OP === "bhaskara") desenharGrafico(COEF.a, COEF.b, COEF.c);
-
-    el("contador").textContent = "Etapa " + (atual + 1) + " de " + n;
-    el("voltar").disabled = atual === 0;
-    el("avancar").disabled = atual >= n - 1;
-  }
-
-  function avancar() { if (atual < passos.length - 1) { atual++; desenhar(); } }
-  function voltar()  { if (atual > 0) { atual--; desenhar(); } }
-
-  function lerNumero(id, nome) {
-    const n = Number(el(id).value.trim().replace(",", "."));
-    if (el(id).value.trim() === "" || !Number.isFinite(n)) {
-      throw new Error("O valor de " + nome + " precisa ser um número.");
-    }
-    return n;
-  }
-
-  el("form").addEventListener("submit", async (ev) => {
-    ev.preventDefault();
-    mostrarErro("");
-    try {
-      if (OP === "fatorial") {
-        const n = lerNumero("n", "n");
-        atualizarEquacao();
-        const rf = await executarNox("fatorial(" + n + ")");
-        if (!rf.ok) { el("areaPassos").hidden = true; mostrarErro(rf.erro); return; }
-        const ef = extrairEtapas(rf.resultado);
-        if (ef.passos.length === 0) { el("areaPassos").hidden = true; mostrarErro("A NOX não devolveu nenhuma etapa."); return; }
-        passos = ef.passos; final = ef.final; atual = 0; DADOS = null;
-        el("areaPassos").hidden = false;
-        desenhar();
-        return;
-      }
-      const a = lerNumero("a", "a"), b = lerNumero("b", "b"), c = lerNumero("c", "c");
-      COEF = { a: a, b: b, c: c };
-      atualizarEquacao();
-      const resposta = await executarNox("bhaskara(" + a + ", " + b + ", " + c + ")");
-      if (!resposta.ok) { el("areaPassos").hidden = true; mostrarErro(resposta.erro); return; }
-      const r = extrairEtapas(resposta.resultado);
-      if (r.passos.length === 0) { el("areaPassos").hidden = true; mostrarErro("A NOX não devolveu nenhuma etapa."); return; }
-      passos = r.passos; final = r.final; atual = 0;
-      DADOS = null;
+    function executarCalculo() {
+      byId("errorBox").style.display = "none";
       try {
-        const g = await executarNox("grafico(" + a + ", " + b + ", " + c + ")");
-        if (g.ok) DADOS = lerDadosGrafico(g.resultado);
-      } catch (_) { DADOS = null; }
-      el("areaPassos").hidden = false;
-      desenhar();
-    } catch (e) {
-      el("areaPassos").hidden = true;
-      mostrarErro(e.message);
+        if (state.mode === "bhaskara") {
+          const a = Number(byId("inputA").value.replace(",", ".")) || 0;
+          const b = Number(byId("inputB").value.replace(",", ".")) || 0;
+          const c = Number(byId("inputC").value.replace(",", ".")) || 0;
+          if (a === 0) throw new Error("O coeficiente 'a' não pode ser zero.");
+          state.steps = gerarPassosBhaskara(a, b, c);
+          byId("stepsCard").hidden = false;
+          byId("graphCard").hidden = false;
+          desenharGrafico(a, b, c);
+        } else {
+          const n = Number(byId("inputN").value.replace(",", ".")) || 0;
+          state.steps = gerarPassosFatorial(n);
+          byId("stepsCard").hidden = false;
+          byId("graphCard").hidden = true;
+        }
+        renderAllSteps();
+      } catch (err) {
+        byId("errorBox").textContent = err.message;
+        byId("errorBox").style.display = "block";
+      }
     }
-  });
 
-  function trocarAba(op) {
-    OP = op;
-    const f = op === "fatorial";
-    document.querySelectorAll(".so-b").forEach(x => x.hidden = f);
-    document.querySelectorAll(".so-f").forEach(x => x.hidden = !f);
-    el("abaB").setAttribute("aria-selected", String(!f));
-    el("abaF").setAttribute("aria-selected", String(f));
-    el("titulo").textContent = f ? "Fatorial" : "Equação do 2º grau";
-    el("subtitulo").textContent = f ? "Digite n e veja a multiplicação passo a passo." : "Digite a, b e c e veja a resolução passo a passo.";
-    el("areaPassos").hidden = true; passos = []; mostrarErro("");
-    atualizarEquacao();
-  }
-  el("abaB").addEventListener("click", () => trocarAba("bhaskara"));
-  el("abaF").addEventListener("click", () => trocarAba("fatorial"));
-  ["a", "b", "c", "n"].forEach(id => el(id).addEventListener("input", atualizarEquacao));
-  el("avancar").addEventListener("click", avancar);
-  el("voltar").addEventListener("click", voltar);
-  document.addEventListener("keydown", (ev) => {
-    if (el("areaPassos").hidden) return;
-    if (ev.target.tagName === "INPUT") return;
-    if (ev.key === "ArrowRight") avancar();
-    if (ev.key === "ArrowLeft") voltar();
-  });
-  window.addEventListener("resize", () => { if (passos.length) desenhar(); });
-  atualizarEquacao();
+    function iniciarDesafio() {
+      byId("errorBox").style.display = "none";
+      try {
+        let steps, eqText;
+        if (state.mode === "bhaskara") {
+          const a = Number(byId("gameA").value.replace(",", ".")) || 0;
+          const b = Number(byId("gameB").value.replace(",", ".")) || 0;
+          const c = Number(byId("gameC").value.replace(",", ".")) || 0;
+          if (a === 0) throw new Error("O coeficiente 'a' não pode ser zero.");
+          steps = gerarPassosBhaskara(a, b, c);
+          eqText = `${fmt(a)}x² + (${fmt(b)})x + (${fmt(c)}) = 0`;
+        } else {
+          const n = Number(byId("gameN").value.replace(",", ".")) || 0;
+          steps = gerarPassosFatorial(n);
+          eqText = `${n}!`;
+        }
+
+        byId("gameEquationPreview").textContent = eqText;
+        const blankCount = Math.min(Number(byId("blankCount").value) || 2, steps.length);
+
+        // Apenas etapas que possuem sinal de igualdade '=' podem ter lacunas numéricas
+        const indicesValidos = [];
+        steps.forEach((step, i) => {
+          if (step.body.includes("=")) indicesValidos.push(i);
+        });
+        const pool = indicesValidos.length >= blankCount ? indicesValidos : steps.map((_, i) => i);
+        pool.sort(() => Math.random() - 0.5);
+        const hiddenIndices = new Set(pool.slice(0, Math.min(blankCount, pool.length)));
+
+        state.challenge = { steps, hiddenIndices };
+
+        const board = byId("challengeBoard");
+        board.innerHTML = "";
+        steps.forEach((step, idx) => {
+          const stepDiv = document.createElement("div");
+          stepDiv.className = "challenge-step";
+          
+          const headerDiv = document.createElement("div");
+          headerDiv.style.cssText = "display: flex; justify-content: space-between; align-items: center;";
+          
+          const label = document.createElement("div");
+          label.className = "challenge-step-label";
+          label.textContent = `Etapa ${idx + 1} · ${step.title}`;
+          headerDiv.appendChild(label);
+
+          if (step.explanation) {
+            const info = document.createElement("span");
+            info.className = "info-icon";
+            info.setAttribute("data-tooltip", step.explanation);
+            info.textContent = "i";
+            headerDiv.appendChild(info);
+          }
+          stepDiv.appendChild(headerDiv);
+
+          const eqDiv = document.createElement("div");
+          eqDiv.className = "challenge-equation";
+
+          if (hiddenIndices.has(idx)) {
+            const lastEq = step.body.lastIndexOf('=');
+            const prefix = lastEq !== -1 ? step.body.substring(0, lastEq + 1) : step.body + '=';
+            eqDiv.innerHTML = `<span>${prefix}</span>`;
+            const input = document.createElement("input");
+            input.className = "blank-input";
+            input.type = "text";
+            input.dataset.index = idx;
+            input.placeholder = "?";
+            eqDiv.appendChild(input);
+          } else {
+            eqDiv.textContent = step.body;
+          }
+          stepDiv.appendChild(eqDiv);
+          board.appendChild(stepDiv);
+        });
+
+        byId("challengeBoardCard").hidden = false;
+        byId("gameFeedback").style.display = "none";
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    function conferirDesafio() {
+      if (!state.challenge) return;
+      const inputs = byId("challengeBoard").querySelectorAll(".blank-input");
+      let acertos = 0;
+      let total = inputs.length;
+
+      inputs.forEach(input => {
+        const idx = Number(input.dataset.index);
+        const step = state.challenge.steps[idx];
+        const userVal = input.value.trim().replace(",", ".");
+        const lastEq = step.body.lastIndexOf('=');
+        const esperado = lastEq !== -1 ? step.body.substring(lastEq + 1).trim() : '';
+
+        if (userVal !== "" && (Math.abs(Number(userVal) - Number(esperado)) < 0.05 || userVal === esperado)) {
+          input.classList.add("correct");
+          input.classList.remove("incorrect");
+          acertos++;
+        } else {
+          input.classList.add("incorrect");
+          input.classList.remove("correct");
+        }
+        input.disabled = true;
+      });
+
+      state.gameStats.points += acertos;
+      state.gameStats.correct += (acertos === total ? 1 : 0);
+      byId("statPoints").textContent = state.gameStats.points;
+      byId("statCorrect").textContent = state.gameStats.correct;
+
+      const fb = byId("gameFeedback");
+      fb.style.display = "block";
+      if (acertos === total) {
+        fb.className = "game-feedback good";
+        fb.textContent = `Parabéns! Você acertou todas as ${total} lacunas e ganhou ${acertos} pontos!`;
+      } else {
+        fb.className = "game-feedback bad";
+        fb.textContent = `Você acertou ${acertos} de ${total} lacunas. Continue praticando!`;
+      }
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      byId("navBhaskara").setAttribute("aria-current", String(mode === "bhaskara"));
+      byId("navFactorial").setAttribute("aria-current", String(mode === "fatorial"));
+
+      document.querySelectorAll(".group-bhaskara").forEach(el => el.style.display = (mode === "bhaskara" ? "flex" : "none"));
+      document.querySelectorAll(".group-fatorial").forEach(el => el.style.display = (mode === "fatorial" ? "flex" : "none"));
+      document.querySelectorAll(".challenge-bhaskara-field").forEach(el => el.style.display = (mode === "bhaskara" ? "flex" : "none"));
+      document.querySelectorAll(".challenge-factorial-field").forEach(el => el.style.display = (mode === "fatorial" ? "flex" : "none"));
+
+      if (mode === "bhaskara") {
+        byId("mainTitle").textContent = "Equação do 2º Grau";
+        byId("mainSubtitle").textContent = "Resolva equações do tipo ax² + bx + c = 0 passo a passo com Bhaskara e visualize o gráfico da parábola.";
+        byId("introText").textContent = "A fórmula de Bhaskara utiliza os coeficientes a, b e c para determinar o discriminante (Δ) e encontrar os pontos exatos onde a parábola intercepta o eixo x (raízes reais).";
+        byId("challengeTitle").textContent = "Desafio: Equação do 2º Grau";
+      } else {
+        byId("mainTitle").textContent = "Fatorial";
+        byId("mainSubtitle").textContent = "Calcule o fatorial de n passo a passo com expansão multiplicativa detalhada.";
+        byId("introText").textContent = "O fatorial de um número inteiro não negativo n (representado por n!) é o produto de todos os inteiros positivos menores ou iguais a n.";
+        byId("challengeTitle").textContent = "Desafio: Fatorial";
+      }
+
+      updateEquationPreview();
+      byId("stepsCard").hidden = true;
+      byId("graphCard").hidden = true;
+      byId("challengeBoardCard").hidden = true;
+    }
+
+    function setView(view) {
+      state.view = view;
+      byId("tabCalculation").setAttribute("aria-selected", String(view === "calculation"));
+      byId("tabChallenge").setAttribute("aria-selected", String(view === "challenge"));
+      byId("calculationView").hidden = (view !== "calculation");
+      byId("challengeView").hidden = (view !== "challenge");
+    }
+
+    byId("navBhaskara").addEventListener("click", () => setMode("bhaskara"));
+    byId("navFactorial").addEventListener("click", () => setMode("fatorial"));
+    byId("tabCalculation").addEventListener("click", () => setView("calculation"));
+    byId("tabChallenge").addEventListener("click", () => setView("challenge"));
+
+    ["inputA", "inputB", "inputC", "inputN"].forEach(id => {
+      byId(id).addEventListener("input", updateEquationPreview);
+    });
+
+    byId("calcForm").addEventListener("submit", e => {
+      e.preventDefault();
+      executarCalculo();
+    });
+
+    byId("randomizeBtn").addEventListener("click", () => {
+      if (state.mode === "bhaskara") {
+        byId("inputA").value = 1 + Math.floor(Math.random() * 3);
+        byId("inputB").value = Math.floor(Math.random() * 12) - 6;
+        byId("inputC").value = Math.floor(Math.random() * 10) - 5;
+      } else {
+        byId("inputN").value = 3 + Math.floor(Math.random() * 6);
+      }
+      updateEquationPreview();
+    });
+
+    byId("randomGameBtn").addEventListener("click", () => {
+      if (state.mode === "bhaskara") {
+        byId("gameA").value = 1 + Math.floor(Math.random() * 3);
+        byId("gameB").value = Math.floor(Math.random() * 12) - 6;
+        byId("gameC").value = Math.floor(Math.random() * 10) - 5;
+      } else {
+        byId("gameN").value = 3 + Math.floor(Math.random() * 6);
+      }
+    });
+
+    byId("startChallengeBtn").addEventListener("click", iniciarDesafio);
+    byId("submitChallengeBtn").addEventListener("click", conferirDesafio);
+
+    byId("themeToggle").addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme");
+      document.documentElement.setAttribute("data-theme", current === "dark" ? "light" : "dark");
+    });
+
+    updateEquationPreview();
+  })();
 </script>
 </body>
 </html>
